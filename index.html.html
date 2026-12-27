@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日本與東亞｜近一個月重大事件</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#17243a;--muted:#5d6b80;--paper:#f5f7fb;--card:#fff;--line:#dce3ed;--accent:#b3263e;--blue:#1e5c91}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;font-size:18px;line-height:1.65}
+header{background:linear-gradient(120deg,#182b49,#28577d);color:white;padding:34px max(20px,calc((100vw - 1200px)/2)) 28px}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.2;margin:0 0 10px}header p{font-size:1.08rem;margin:6px 0;color:#e5edf7}.meta{font-size:.9rem;color:#d0deed}
+main{max-width:1200px;margin:24px auto;padding:0 18px}.toolbar,.panel,.event-card,.detail{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 20px #23344b0b}
+.toolbar{padding:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+label{display:block;font-size:.88rem;font-weight:750;color:var(--muted);margin-bottom:4px}select,input{font:inherit;font-size:1rem;padding:9px 12px;border:1px solid #b9c6d6;border-radius:9px;background:white;color:var(--ink)}
+.control{min-width:175px;flex:1}button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:var(--blue);color:white;font-weight:700}button.secondary{background:#e8eef5;color:var(--ink)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}.stat{background:#e9eff6;border-radius:10px;padding:7px 13px;font-size:.92rem;font-weight:700}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}.panel{padding:16px}.panel h2{font-size:1.35rem;margin:0 0 10px}#map{height:440px;border-radius:12px;border:1px solid var(--line);z-index:1}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.86rem;color:var(--muted);margin-top:8px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+.timeline{margin-top:18px}.event-list{display:grid;gap:11px}.event-card{padding:13px 15px;cursor:pointer;transition:.15s;border-left:5px solid var(--blue)}.event-card:hover,.event-card.active{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 7px 20px #23344b16}
+.event-date{font-size:.88rem;color:var(--muted);font-weight:750}.event-title{font-weight:800;font-size:1.06rem;line-height:1.4}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.tag{font-size:.78rem;background:#edf2f7;padding:2px 8px;border-radius:20px;color:#34445b}
+.detail{padding:18px;position:sticky;top:12px}.detail h2{font-size:1.45rem;line-height:1.35;margin:3px 0 8px}.detail h3{font-size:1.05rem;margin:15px 0 3px}.detail p{margin:4px 0}.detail a{color:#125b91;font-weight:700;overflow-wrap:anywhere}.source{font-size:.9rem;padding:10px;background:#f0f4f8;border-radius:9px;margin-top:12px}.question{padding:12px 14px;background:#fff5e8;border-left:4px solid #d58a26;border-radius:8px;margin-top:12px}
+.note{color:var(--muted);font-size:.88rem}.empty{padding:24px;text-align:center;color:var(--muted)}
+footer{max-width:1200px;margin:24px auto 40px;padding:0 18px;color:var(--muted);font-size:.88rem}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.detail{position:static}#map{height:360px}}
+</style>
+</head>
+<body>
+<header>
+ <h1>日本與東亞<br>近一個月重大事件</h1>
+ <p>從日本出發，觀察東亞政治、經濟、安全與災害的連動。</p>
+ <div class="meta">資料期間：2026/11/27－2026/12/27　｜　最後整理：2026/12/27</div>
+</header>
+<main>
+ <section class="toolbar" aria-label="篩選器">
+  <div class="control"><label for="country">依國家／地區篩選</label><select id="country"><option value="all">全部國家／地區</option><option>日本</option><option>台灣</option><option>中國</option><option>南韓</option><option>北韓</option></select></div>
+  <div class="control"><label for="topic">依議題篩選</label><select id="topic"><option value="all">全部議題</option><option value="政治">政治</option><option value="經濟">經濟</option><option value="安全">安全</option><option value="災害">災害</option></select></div>
+  <div class="control"><label for="keyword">搜尋事件</label><input id="keyword" placeholder="輸入關鍵字，例如：日圓、海域"></div>
+  <button class="secondary" id="reset">清除篩選</button>
+ </section>
+ <div class="stats" id="stats"></div>
+ <div class="layout">
+  <section>
+   <div class="panel">
+    <h2>事件地圖</h2>
+    <div id="map" aria-label="東亞事件地圖"></div>
+    <div class="legend"><span><i class="dot" style="background:#b3263e"></i>政治</span><span><i class="dot" style="background:#237a57"></i>經濟</span><span><i class="dot" style="background:#b7791f"></i>安全</span><span><i class="dot" style="background:#3978b9"></i>災害</span></div>
+    <p class="note">地圖標記為事件所在城市或概略海域；點擊標記可開啟事件。</p>
+   </div>
+   <div class="timeline">
+    <h2>事件時間軸（由新到舊）</h2>
+    <div class="event-list" id="events"></div>
+   </div>
+  </section>
+  <aside class="detail" id="detail" aria-live="polite">
+   <p class="note">請點選左側時間軸或地圖上的標記。</p>
+   <h2>如何閱讀本專題？</h2>
+   <p>先觀察事件發生地，再比較不同國家在同一議題上的政策選擇。</p>
+   <p>特別留意台灣與日本在供應鏈、海上交通、區域安全及防災上的關聯。</p>
+  </aside>
+ </div>
+</main>
+<footer>
+ <b>資料使用提醒：</b>本頁為課堂整理與討論用途，摘要以各新聞來源報導為依據；不同媒體可能有不同觀點。事件日期指事件發生／宣布日期，來源日期另列於各事件詳情。地圖位置為示意，不代表邊界或主權立場。
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const data = [
+{id:1,date:"2026-12-26",country:"日本",topic:"安全",place:"東京",lat:35.6762,lon:139.6503,title:"日本通過創紀錄的防衛預算案",background:"日本內閣批准 2027 財政年度防衛預算，規模達 13.4 兆日圓。政府表示，預算將用於強化防衛準備與應對區域安全環境變化。",impact:"防衛支出增加可能影響日本財政優先順序，也可能改變周邊國家對區域安全的評估。",taiwan:"日本西南諸島與台灣地理位置接近，日本安全政策變化與台海周邊情勢受到台灣關注。",question:"國家增加防衛支出時，應如何在安全需求、社會福利與財政負擔之間取得平衡？",source:"Associated Press",sourceDate:"2026/12/25（報導刊出）",url:"https://apnews.com/article/5587205315623281aa50101d5514ec9c"},
+{id:2,date:"2026-12-26",country:"南韓",topic:"安全",place:"首爾",lat:37.5665,lon:126.9780,title:"南韓宣布推進核動力潛艦計畫",background:"南韓總統李在明表示，政府將開始推進核動力潛艦相關工作，並持續與美國討論所需燃料等議題。",impact:"此計畫牽涉南韓國防能力、核能技術與美韓合作，也可能引發周邊國家對軍備競爭的討論。",taiwan:"台灣與南韓同處東亞，區域軍事政策變化可能影響安全對話及周邊國家的政策判斷。",question:"國家發展高階軍事科技時，應如何兼顧防衛需求、國際規範與區域互信？",source:"Reuters",sourceDate:"2026/12/26",url:"https://www.reuters.com/business/aerospace-defense/south-korea-begin-work-nuclear-powered-submarine-seeks-us-fuel-2026-12-26/"},
+{id:3,date:"2026-12-25",country:"日本",topic:"經濟",place:"昭島市（東京近郊）",lat:35.7058,lon:139.3536,title:"居民對大型資料中心開發案提起訴訟",background:"東京近郊昭島市居民向法院提告，希望停止大型物流與資料中心複合開發案。居民提出用電、噪音、交通與環境疑慮。",impact:"AI與雲端服務帶動資料中心需求，但大型設施也會增加地方電力、土地與環境治理壓力。",taiwan:"台灣同樣是半導體與AI供應鏈的重要地區，資料中心擴張也涉及用電、土地與地方溝通。",question:"地方政府在吸引AI投資時，應如何讓居民參與決策並公平分配利益與成本？",source:"Reuters",sourceDate:"2026/12/25",url:"https://www.reuters.com/legal/government/japan-residents-sue-glp-halt-data-centre-project-first-suit-against-developer-2026-12-25/"},
+{id:4,date:"2026-12-24",country:"日本",topic:"經濟",place:"東京",lat:35.6762,lon:139.6503,title:"日本提出五年 38 兆日圓成長投資計畫",background:"日本政府規劃自 2027 年 4 月起，五年投入約 38 兆日圓，支持AI、半導體及經濟安全等戰略產業。",impact:"長期投資有望帶動產業升級，但也需要評估資金來源、政策成效與公共財政風險。",taiwan:"台日半導體與科技產業有合作及競爭關係，日本擴大投資可能改變東亞供應鏈布局。",question:"政府應該優先補助具有戰略價值的產業，還是把資源平均投入各產業？為什麼？",source:"Reuters",sourceDate:"2026/12/24",url:"https://www.reuters.com/markets/asia/japan-plans-235-billion-five-year-spending-blitz-power-growth-2026-12-24/"},
+{id:5,date:"2026-12-24",country:"台灣",topic:"安全",place:"台灣東部海域",lat:23.8,lon:122.2,title:"台灣反對中國在周邊海域發布管制指令",background:"中國在台灣以東海域展開海事執法及救援演練。台灣主管機關表示，中國無權對台灣周邊海域行使相關管轄，並提醒船舶注意航行安全。",impact:"海上管制與執法活動可能增加船舶判斷風險，也使區域航行自由與海上溝通受到關注。",taiwan:"事件直接涉及台灣周邊海域，也與日本、菲律賓等鄰近國家的海上交通與區域安全相關。",question:"當不同政府對同一片海域的管轄權有不同主張時，應透過哪些國際機制降低誤判？",source:"Reuters",sourceDate:"2026/12/24",url:"https://www.reuters.com/world/china/china-launches-maritime-enforcement-east-taiwan-2026-12-24/"},
+{id:6,date:"2026-12-23",country:"中國",topic:"經濟",place:"北京",lat:39.9042,lon:116.4074,title:"中國對兩家日本企業開罰，涉及鎵出口管制",background:"中國主管部門以未依規定取得許可出口鎵為由，對兩家日本企業開罰。鎵是半導體、電子產品及其他產業會使用的關鍵材料。",impact:"關鍵礦物出口規範可能影響企業採購、供應鏈穩定與中日經貿關係。",taiwan:"台灣電子與半導體產業高度依賴國際原物料及零組件供應，出口管制可能帶來間接影響。",question:"關鍵原物料若集中由少數國家供應，企業與政府可以如何降低供應中斷風險？",source:"Associated Press",sourceDate:"2026/12/23（報導刊出）",url:"https://apnews.com/article/8fa1e64f36344bad9ff340311be7bb66"},
+{id:7,date:"2026-12-22",country:"北韓",topic:"安全",place:"平壤",lat:39.0392,lon:125.7625,title:"北韓表示將進一步強化核力量",background:"北韓領導人金正恩在勞動黨重要會議中表示，2027年將持續強化核力量。相關表態被外界視為北韓安全政策的重要訊號。",impact:"此立場可能使朝鮮半島無核化談判更困難，也增加南韓、日本及美國的安全疑慮。",taiwan:"台灣也關注東亞安全情勢；朝鮮半島緊張升高可能牽動美國等國家的區域外交與安全資源。",question:"面對核武威脅，國際社會應優先採取對話、制裁還是防衛合作？不同選擇的代價是什麼？",source:"Associated Press",sourceDate:"2026/12/22（報導刊出）",url:"https://apnews.com/article/9f565f3c2aea5b6afb7648d56a424b61"},
+{id:8,date:"2026-12-18",country:"日本",topic:"經濟",place:"東京",lat:35.6762,lon:139.6503,title:"日本銀行升息至 31 年來高點",background:"日本銀行調升政策利率，並暗示未來仍可能進一步調整。央行指出，日圓走弱使進口成本與物價壓力受到關注。",impact:"升息可能影響企業借貸、家庭貸款、日圓匯率與消費，也會牽動國際資金流動。",taiwan:"台日貿易、觀光及匯率變化相互關聯，日圓走勢可能影響台灣民眾赴日旅遊成本與企業交易。",question:"升息能抑制通膨，但也可能增加借貸成本；央行應如何判斷升息幅度與時機？",source:"Reuters（Investing.com轉載）",sourceDate:"2026/12/18",url:"https://www.investing.com/news/economy-news/bank-of-japan-to-raise-rates-to-31year-high-signal-more-hikes-5093498"},
+{id:9,date:"2026-12-17",country:"中國",topic:"政治",place:"北京",lat:39.9042,lon:116.4074,title:"中國就台日經濟合作協議向日本提出交涉",background:"台灣與日本宣布經濟合作框架涵蓋經濟韌性、貿易及災害風險管理等領域後，中國外交部表示已向日本提出交涉。",impact:"台日經貿合作與中國的外交立場出現摩擦，顯示經濟協議也可能牽涉外交與兩岸議題。",taiwan:"台灣希望深化與日本的經貿合作，但也需要評估區域外交反應及產業合作的持續性。",question:"經濟合作是否可能超越經濟範圍，成為外交訊號？台灣應如何兼顧合作與風險？",source:"Reuters（MarketScreener轉載）",sourceDate:"2026/12/17",url:"https://uk.marketscreener.com/news/china-complains-to-japan-over-taiwan-economic-agreement-ce7850dcde80fe22"},
+{id:10,date:"2026-12-16",country:"台灣",topic:"經濟",place:"東京",lat:35.6762,lon:139.6503,title:"台灣與日本簽署經濟合作框架",background:"台日經濟合作框架涵蓋經濟韌性、貿易及災害風險管理等領域，目標是擴大雙方實務合作。",impact:"合作可能促進供應鏈韌性與災害應變交流，也需要後續政策落實與企業參與。",taiwan:"台日地理相近、產業互補，合作可能有助於科技供應鏈與防災交流。",question:"台灣與日本最應優先深化哪一項合作：科技供應鏈、能源、貿易或防災？請提出理由。",source:"Reuters（MarketScreener轉載）",sourceDate:"2026/12/17（報導刊出）",url:"https://uk.marketscreener.com/news/china-complains-to-japan-over-taiwan-economic-agreement-ce7850dcde80fe22"},
+{id:11,date:"2026-12-15",country:"北韓",topic:"安全",place:"平壤",lat:39.0392,lon:125.7625,title:"北韓批評日本安全政策並將其列為關注對象",background:"北韓官員表示，將因應其所稱的外部軍事威脅調整核力量建設方向，並點名日本的安全政策。",impact:"相互指責可能加深區域不信任，使外交溝通與危機管理更為重要。",taiwan:"日本與台灣周邊安全情勢彼此牽動，台灣需要關注日本政策與朝鮮半島緊張情勢的連動。",question:"媒體與政府在報導安全威脅時，如何避免誇大言論造成民眾恐慌或加劇對立？",source:"Reuters（Investing.com轉載）",sourceDate:"2026/12/15",url:"https://www.investing.com/news/world-news/north-korea-to-revise-nuclear-buildup-plans-names-japan-as-target-5086017"},
+{id:12,date:"2026-12-02",country:"中國",topic:"政治",place:"北京",lat:39.9042,lon:116.4074,title:"中國與北韓領導人會談，承諾深化合作",background:"北韓領導人金正恩訪問北京，與中國國家主席習近平會談。雙方表示將加強經濟、文化及戰略溝通。",impact:"中朝關係升溫可能影響東北亞外交平衡，也使中國在朝鮮半島議題上的角色受到關注。",taiwan:"中國與北韓互動是東亞外交局勢的一環，台灣可從中觀察區域國家如何建立合作關係。",question:"中國與北韓加強合作，可能為東亞帶來哪些機會與挑戰？",source:"Reuters",sourceDate:"2026/12/01",url:"https://www.reuters.com/world/china/north-korean-leader-kim-makes-first-state-visit-china-after-15-years-power-2026-12-01/"},
+{id:13,date:"2026-12-01",country:"南韓",topic:"經濟",place:"首爾",lat:37.5665,lon:126.9780,title:"南韓與日本延長雙邊貨幣互換協議",background:"南韓央行與日本銀行簽署協議，將規模為 100 億美元的美元貨幣互換安排延長三年，至 2029 年 11 月。",impact:"貨幣互換可在金融市場波動時提供流動性支持，也象徵兩國希望維持經濟合作。",taiwan:"台灣與日韓都有密切貿易往來，區域金融合作有助於理解東亞如何面對市場風險。",question:"國家之間建立貨幣互換機制，除了金融穩定，還可能具有哪些外交或政治意義？",source:"Yonhap News Agency",sourceDate:"2026/12/01",url:"https://en.yna.co.kr/view/AEN20261201010700315"},
+{id:14,date:"2026-12-27",country:"日本",topic:"災害",place:"北海道／鳥取縣",lat:43.0642,lon:141.3469,title:"日本大雪造成航班取消與交通受阻",background:"日本北部及部分西部地區出現強降雪與暴風雪，航空公司取消多班航班，氣象單位提醒民眾留意積雪與交通影響。",impact:"極端天氣可能造成交通中斷、旅客滯留與地方生活不便，也凸顯冬季防災及交通備援的重要性。",taiwan:"台灣旅客常前往日本冬季旅遊，航班取消與交通中斷提醒旅客留意天氣資訊及行程彈性。",question:"觀光客眾多的地區遇到暴雪時，政府、航空公司與旅客各自應負起哪些責任？",source:"AFP（Gulf Times刊載）",sourceDate:"2026/12/27",url:"https://www.gulf-times.com/gulftimes/uploads/pdf/2026/12/27/main-20261227-1-1798319416.pdf"}
+];
+const colors={政治:"#b3263e",經濟:"#237a57",安全:"#b7791f",災害:"#3978b9"};
+const map=L.map('map').setView([36.5,127.5],4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:18}).addTo(map);
+let markers={};
+data.forEach(e=>{const m=L.circleMarker([e.lat,e.lon],{radius:8,fillColor:colors[e.topic],color:"#fff",weight:2,fillOpacity:.95}).bindTooltip(e.country+"｜"+e.title);m.on('click',()=>showDetail(e.id));m.addTo(map);markers[e.id]=m;});
+function filtered(){const c=document.getElementById('country').value,t=document.getElementById('topic').value,k=document.getElementById('keyword').value.trim().toLowerCase();return data.filter(e=>(c==='all'||e.country===c)&&(t==='all'||e.topic===t)&&(!k||[e.title,e.place,e.background,e.country].join(' ').toLowerCase().includes(k))).sort((a,b)=>b.date.localeCompare(a.date));}
+function render(){const arr=filtered();document.getElementById('stats').innerHTML=`<span class="stat">符合條件：${arr.length} 件</span><span class="stat">涵蓋國家／地區：${new Set(arr.map(x=>x.country)).size} 個</span><span class="stat">議題：政治・經濟・安全・災害</span>`;document.getElementById('events').innerHTML=arr.length?arr.map(e=>`<article class="event-card" id="card-${e.id}" tabindex="0" role="button" onclick="showDetail(${e.id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDetail(${e.id})}"><div class="event-date">${e.date.replaceAll('-','/')}　｜　${e.country}・${e.place}</div><div class="event-title">${e.title}</div><div class="tags"><span class="tag">${e.topic}</span><span class="tag">查看背景與討論題　↗</span></div></article>`).join(''):'<div class="empty">沒有符合條件的事件，請調整篩選條件。</div>';Object.entries(markers).forEach(([id,m])=>{const on=arr.some(e=>e.id===Number(id));if(on){if(!map.hasLayer(m))m.addTo(map)}else if(map.hasLayer(m))map.removeLayer(m)});}
+function showDetail(id){const e=data.find(x=>x.id===id);document.querySelectorAll('.event-card').forEach(x=>x.classList.remove('active'));const card=document.getElementById('card-'+id);if(card){card.classList.add('active');card.scrollIntoView({behavior:'smooth',block:'nearest'});}document.getElementById('detail').innerHTML=`<div class="event-date">${e.date.replaceAll('-','/')}　｜　${e.country}・${e.place}</div><div class="tags"><span class="tag">${e.topic}</span></div><h2>${e.title}</h2><h3>事件背景</h3><p>${e.background}</p><h3>可能影響</h3><p>${e.impact}</p><h3>與台灣的關聯</h3><p>${e.taiwan}</p><div class="question"><b>課堂討論題</b><p>${e.question}</p></div><div class="source"><b>資料來源：</b>${e.source}<br><b>資料日期：</b>${e.sourceDate}<br><a href="${e.url}" target="_blank" rel="noopener">閱讀原始報導 ↗</a></div>`;map.setView([e.lat,e.lon],Math.max(map.getZoom(),5));}
+['country','topic','keyword'].forEach(id=>document.getElementById(id).addEventListener(id==='keyword'?'input':'change',render));
+document.getElementById('reset').addEventListener('click',()=>{document.getElementById('country').value='all';document.getElementById('topic').value='all';document.getElementById('keyword').value='';render();});
+render();
+</script>
+</body></html>
